@@ -1,0 +1,17 @@
+Options -MultiViews
+RewriteEngine On
+
+# Redirect /crm_project/index.php to /crm_project/ (GET only)
+RewriteCond %{REQUEST_METHOD} GET [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /crm_project/index\.php [NC]
+RewriteRule ^ /crm_project/ [R=301,L]
+
+# Redirect /crm_project/file.php to /crm_project/file (GET only, not POST)
+RewriteCond %{REQUEST_METHOD} GET [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /crm_project/([^.\ ]+)\.php [NC]
+RewriteRule ^ /crm_project/%1 [R=301,L]
+
+# Internally rewrite extensionless requests back to .php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.*)$ $1.php [L]
