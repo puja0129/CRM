@@ -177,7 +177,6 @@ $totalUsers = array_sum($stats);
                     <h5 class="fw-bold mb-0"><i class="bi bi-people-fill me-2 text-primary"></i>User Management</h5>
                     <p class="text-muted small mb-0 mt-1">Manage system users and access roles</p>
                 </div>
-                <a href="user-add.php" class="btn btn-sm btn-primary"><i class="bi bi-person-plus-fill me-1"></i> Add User</a>
             </div>
 
             <!-- Stats Row -->
@@ -190,13 +189,11 @@ $totalUsers = array_sum($stats);
                     ['HR', $stats['hr'] ?? 0, 'bi-person-badge-fill', '#fff7ed', '#ea580c'],
                     ['Tech', $stats['tech'] ?? 0, 'bi-cpu-fill', '#eff6ff', '#3b82f6'],
                 ];
-                foreach ($statItems as $s): 
-                    $roleKey = strtolower($s[0]) === 'total' ? '' : strtolower($s[0]);
-                ?>
+                foreach ($statItems as $s): ?>
                     <div class="col-6 col-md-4 col-lg">
-                        <div class="stat-card" onclick="setRoleFilter('<?= $roleKey ?>')" style="cursor:pointer;">
+                        <div class="stat-card">
                             <div class="stat-icon" style="background:<?= $s[3]; ?>; color:<?= $s[4]; ?>;"><i
-                                     class="bi <?= $s[2]; ?>"></i></div>
+                                    class="bi <?= $s[2]; ?>"></i></div>
                             <div>
                                 <div class="fw-bold fs-5"><?= number_format($s[1]); ?></div>
                                 <div class="text-muted small fw-bold text-uppercase"><?= $s[0]; ?></div>
@@ -204,35 +201,6 @@ $totalUsers = array_sum($stats);
                         </div>
                     </div>
                 <?php endforeach; ?>
-            </div>
-
-            <!-- Search and Filter Bar -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-body p-3">
-                    <form method="GET" action="users.php" id="filterForm" class="row g-3 align-items-end">
-                        <div class="col-md-5">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Search User</label>
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
-                                <input type="text" name="search" class="form-control border-start-0" placeholder="Username..." value="<?= htmlspecialchars($search) ?>">
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Role</label>
-                            <select name="role_filter" class="form-select form-select-sm" onchange="this.form.submit()">
-                                <option value="">All Roles</option>
-                                <option value="admin" <?= $role_filter == 'admin' ? 'selected' : '' ?>>Admin</option>
-                                <option value="sales" <?= $role_filter == 'sales' ? 'selected' : '' ?>>Sales</option>
-                                <option value="hr" <?= $role_filter == 'hr' ? 'selected' : '' ?>>HR</option>
-                                <option value="tech" <?= $role_filter == 'tech' ? 'selected' : '' ?>>Tech</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3 d-flex gap-2">
-                            <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Apply Filter</button>
-                            <a href="users.php" class="btn btn-sm btn-light border">Reset</a>
-                        </div>
-                    </form>
-                </div>
             </div>
 
             <?php
@@ -318,12 +286,6 @@ $totalUsers = array_sum($stats);
             }).then((result) => {
                 if (result.isConfirmed) window.location.href = 'user-delete.php?id=' + id;
             });
-        }
-
-        function setRoleFilter(role) {
-            const select = document.querySelector('select[name="role_filter"]');
-            select.value = role;
-            document.getElementById('filterForm').submit();
         }
     </script>
 </body>

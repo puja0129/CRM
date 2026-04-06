@@ -1,0 +1,64 @@
+
+                <table>
+                        <thead>
+                                <tr>
+                                        <th>Student ID</th>
+                                        <th>First Name</th>
+                                        <th>Last Name</th>
+                                        <th>Year</th>
+                                        <th>Section</th>
+                                </tr>
+                        <tbody>
+        
+                                <tr>
+                                        <td>1</td>
+                                        <td>motka</td>
+                                        <td>dhruvin</td>
+                                        <td>I</td>
+                                        <td>A</td>
+                                </tr>
+        
+                                <tr>
+                                        <td>2</td>
+                                        <td>ptel</td>
+                                        <td>dhruvin</td>
+                                        <td>II</td>
+                                        <td>A</td>
+                                </tr>
+        
+                                <tr>
+                                        <td>3</td>
+                                        <td>knclsd</td>
+                                        <td>cn adjc</td>
+                                        <td>I</td>
+                                        <td>C</td>
+                                </tr>
+        
+                                <tr>
+                                        <td>4</td>
+                                        <td>shubam</td>
+                                        <td>scsac</td>
+                                        <td>II</td>
+                                        <td>A</td>
+                                </tr>
+        
+                                <tr>
+                                        <td>5</td>
+                                        <td>krunal</td>
+                                        <td>motka</td>
+                                        <td>I</td>
+                                        <td>A</td>
+                                </tr>
+        
+                                <tr>
+                                        <td>6</td>
+                                        <td>krunal</td>
+                                        <td>bhimani</td>
+                                        <td>I</td>
+                                        <td>B</td>
+                                </tr>
+        
+                        </tbody>
+                       
+                </table>
+        

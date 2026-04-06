@@ -1,6 +1,0 @@
-vendor/
-uploads/
-*.sql
-.DS_Store
-Thumbs.db
-config.php

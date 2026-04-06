@@ -230,17 +230,11 @@ if (function_exists('getUserRole')) {
                 </li>
 
                 <?php if ($user_role === 'admin'): ?>
-                <?php $is_user_active = in_array($current_page, ['users.php', 'user-add.php', 'user-edit.php']); ?>
-                <li class="nxl-item nxl-hasmenu <?php echo $is_user_active ? 'active' : ''; ?>">
-                    <a href="javascript:void(0);" class="nxl-link" onclick="toggleSub(this)">
+                <li class="nxl-item <?php echo ($current_page == 'users.php' || $current_page == 'user-edit.php') ? 'active' : ''; ?>">
+                    <a href="users.php" class="nxl-link">
                         <span class="nxl-micon"><i class="bi bi-people-fill"></i></span>
-                        <span class="nxl-mtext">User Management</span>
-                        <span class="nxl-arrow"><i class="bi bi-chevron-right"></i></span>
+                        <span class="nxl-mtext">Users</span>
                     </a>
-                    <ul class="nxl-submenu" <?php if($is_user_active) echo 'style="display:block;"'; ?>>
-                        <li><a class="nxl-link" href="users.php"><i class="bi bi-list-stars me-2"></i>All Users</a></li>
-                        <li><a class="nxl-link" href="user-add.php"><i class="bi bi-person-plus me-2"></i>Add User Account</a></li>
-                    </ul>
                 </li>
                 <?php endif; ?>
 

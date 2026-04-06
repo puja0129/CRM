@@ -1,0 +1,46 @@
+
+    <table style='border-collapse: collapse; width: 100%;'>
+        <thead>
+            <tr style='background-color: #f2f2f2;'>
+                <th style='border: 1px solid #ddd; padding: 8px;'>Serial No.</th>
+                <th style='border: 1px solid #ddd; padding: 8px;'>Full Name</th>
+                <th style='border: 1px solid #ddd; padding: 8px;'>Email</th>
+                <th style='border: 1px solid #ddd; padding: 8px;'>Phone</th>
+                <th style='border: 1px solid #ddd; padding: 8px;'>Status</th>
+                <th style='border: 1px solid #ddd; padding: 8px;'>Role</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            <tr>
+                <td style='border: 1px solid #ddd; padding: 8px;'>1</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>DHRUVIN</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>dhruvin@123.com</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>1234554321</td>
+     <td style='border: 1px solid #ddd; padding: 8px;'>ACTIVE</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>ADMIN</td>
+
+            </tr>
+    
+            <tr>
+                <td style='border: 1px solid #ddd; padding: 8px;'>2</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>SHUBHAM</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>arvafs@1233.com</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>7418529637</td>
+     <td style='border: 1px solid #ddd; padding: 8px;'>ACTIVE</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>MANAGER</td>
+
+            </tr>
+    
+            <tr>
+                <td style='border: 1px solid #ddd; padding: 8px;'>3</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>COLE CHAVEZ</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>wyvyto@mailinator.com</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>1234567890</td>
+     <td style='border: 1px solid #ddd; padding: 8px;'>ACTIVE</td>
+                <td style='border: 1px solid #ddd; padding: 8px;'>SUPERVISOR</td>
+
+            </tr>
+    
+        </tbody>
+    </table>
