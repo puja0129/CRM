@@ -21,6 +21,14 @@ if (!$lead) {
     die("<div class='container mt-5 alert alert-danger shadow-sm'>Lead ID #$lead_id not found in the system.</div>");
 }
 
+$meetingsStmt = $pdo->prepare("SELECT m.*, u.username as assigned_user_name 
+                               FROM meetings m 
+                               LEFT JOIN users u ON m.assigned_to = u.id 
+                               WHERE m.lead_id = ? 
+                               ORDER BY m.meeting_start DESC");
+$meetingsStmt->execute([$lead_id]);
+$meetings = $meetingsStmt->fetchAll();
+
 $status = strtolower($lead['status']);
 $badgeClass = 'bg-soft-secondary text-secondary';
 if($status == 'pending') $badgeClass = 'bg-soft-warning text-warning';
@@ -105,7 +113,7 @@ elseif($status == 'dead') $badgeClass = 'bg-soft-danger text-danger';
                                 <div class="d-flex align-items-center">
                                     <div class="icon-square bg-soft-primary text-primary me-3"><i class="bi bi-person"></i></div>
                                     <div>
-                                        <div class="info-label">Contact Person</div>
+                                        <div class="info-label">Person Name</div>
                                         <div class="info-value"><?= htmlspecialchars($lead['person_name']) ?></div>
                                     </div>
                                 </div>
@@ -180,6 +188,71 @@ elseif($status == 'dead') $badgeClass = 'bg-soft-danger text-danger';
                             <div class="info-label"><i class="bi bi-chat-left-dots me-1"></i> Remarks</div>
                             <p class="text-dark mt-2 fw-semibold lh-base"><?= nl2br(htmlspecialchars($lead['remarks'])) ?></p>
                         </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Meeting History Section -->
+                    <div class="card view-card p-4 mt-4">
+                        <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                            <div class="icon-square bg-soft-danger text-danger me-3"><i class="bi bi-calendar-event"></i></div>
+                            <div>
+                                <h5 class="fw-bold mb-0">Meeting History</h5>
+                                <small class="text-muted">History of all scheduled interactions with this lead</small>
+                            </div>
+                        </div>
+
+                        <?php if (empty($meetings)): ?>
+                            <div class="text-center py-4 text-muted small">
+                                <i class="bi bi-calendar-x d-block fs-3 mb-2 text-muted" style="opacity: 0.5;"></i>
+                                No meetings have been scheduled for this lead yet.
+                            </div>
+                        <?php else: ?>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
+                                    <thead class="table-light text-uppercase" style="font-size: 10px;">
+                                        <tr>
+                                            <th>Meeting Title</th>
+                                            <th>Type</th>
+                                            <th>Schedule Time</th>
+                                            <th>Status</th>
+                                            <th>Assigned To</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($meetings as $m): 
+                                            $st = strtolower($m['meeting_status']);
+                                            $statusBadge = 'bg-secondary';
+                                            if ($st === 'scheduled') $statusBadge = 'bg-primary';
+                                            elseif ($st === 'ongoing') $statusBadge = 'bg-info';
+                                            elseif ($st === 'completed') $statusBadge = 'bg-success';
+                                            elseif ($st === 'postponed') $statusBadge = 'bg-warning text-dark';
+                                            elseif ($st === 'cancelled') $statusBadge = 'bg-danger';
+                                            elseif ($st === 'no show') $statusBadge = 'bg-dark';
+                                        ?>
+                                            <tr>
+                                                <td class="fw-bold text-dark"><?= htmlspecialchars($m['meeting_title']) ?></td>
+                                                <td>
+                                                    <span class="badge bg-light text-dark border"><?= htmlspecialchars($m['meeting_type']) ?></span>
+                                                </td>
+                                                <td>
+                                                    <div class="fw-bold text-nowrap"><i class="bi bi-calendar me-1"></i><?= date('d M, Y', strtotime($m['meeting_start'])) ?></div>
+                                                    <small class="text-muted text-nowrap"><i class="bi bi-clock me-1"></i><?= date('h:i A', strtotime($m['meeting_start'])) ?> - <?= date('h:i A', strtotime($m['meeting_end'])) ?></small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge <?= $statusBadge ?> rounded-pill px-2.5 py-1 text-uppercase" style="font-size: 9px;"><?= $m['meeting_status'] ?></span>
+                                                </td>
+                                                <td class="text-muted small">
+                                                    <i class="bi bi-person me-1"></i><?= htmlspecialchars($m['assigned_user_name'] ?: 'N/A') ?>
+                                                </td>
+                                                <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?= htmlspecialchars($m['meeting_notes'] ?: '') ?>">
+                                                    <?= htmlspecialchars($m['meeting_notes'] ?: 'N/A') ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>

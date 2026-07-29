@@ -1,6 +1,7 @@
 <?php
 require 'config.php';
 require 'functions.php';
+require_once 'lead_duplicate_helper.php';
 requireLogin();
 
 require 'vendor/autoload.php';
@@ -70,24 +71,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Admins proceed without a count check.
 
                 $tempData = [];
+                $totalInFile = 0;
+                $skippedDuplicates = 0;
+
+                $batch_company = [];
+                $batch_mobile  = [];
+                $batch_person  = [];
+
                 foreach ($sheetData as $row) {
-                    if (!empty($row[$colMap['company']])) {
-                        $tempData[] = [
-                            "company" => trim($row[$colMap['company']] ?? ''),
-                            "person"  => trim($row[$colMap['person']] ?? ''),
-                            "mobile"  => trim($row[$colMap['mobile']] ?? ''),
-                            "email"   => trim($row[$colMap['email']] ?? ''),
-                            "website" => trim($row[$colMap['website']] ?? ''),
-                            "followup" => trim($row[$colMap['followup']] ?? ''),
-                            "meet_dt" => trim($row[$colMap['meet_dt']] ?? ''),
-                            "meet_adr" => trim($row[$colMap['meet_adr']] ?? ''),
-                            "remark"  => trim($row[$colMap['remark']] ?? ''),
-                            "assigned_to" => ""
-                        ];
+                    $company_name = trim($row[$colMap['company']] ?? '');
+                    $person_name  = trim($row[$colMap['person']] ?? '');
+                    $mobile       = trim($row[$colMap['mobile']] ?? '');
+
+                    // Skip empty rows
+                    if (empty($company_name) && empty($person_name) && empty($mobile)) {
+                        continue;
                     }
+
+                    $totalInFile++;
+
+                    // 1. Check database for existing duplicates (Company Name, Mobile Number, or Person Name)
+                    $dbCheck = checkLeadDuplicate($pdo, $company_name, $mobile, $person_name);
+                    if ($dbCheck['is_duplicate']) {
+                        $skippedDuplicates++;
+                        continue;
+                    }
+
+                    // 2. Check in-file batch tracking
+                    $comp_clean = trim(mb_strtolower($company_name));
+                    $pers_clean = trim(mb_strtolower($person_name));
+                    $mob_norm   = normalizeMobile($mobile);
+
+                    if (($comp_clean !== '' && isset($batch_company[$comp_clean])) ||
+                        ($mob_norm !== '' && isset($batch_mobile[$mob_norm])) ||
+                        ($pers_clean !== '' && isset($batch_person[$pers_clean]))) {
+                        $skippedDuplicates++;
+                        continue;
+                    }
+
+                    // Lead is unique -> add to preview
+                    $tempData[] = [
+                        "company"     => $company_name,
+                        "person"      => $person_name,
+                        "mobile"      => $mobile,
+                        "email"       => trim($row[$colMap['email']] ?? ''),
+                        "website"     => trim($row[$colMap['website']] ?? ''),
+                        "followup"    => trim($row[$colMap['followup']] ?? ''),
+                        "meet_dt"     => trim($row[$colMap['meet_dt']] ?? ''),
+                        "meet_adr"    => trim($row[$colMap['meet_adr']] ?? ''),
+                        "remark"      => trim($row[$colMap['remark']] ?? ''),
+                        "assigned_to" => ""
+                    ];
+
+                    if ($comp_clean !== '') $batch_company[$comp_clean] = true;
+                    if ($mob_norm !== '')   $batch_mobile[$mob_norm]   = true;
+                    if ($pers_clean !== '') $batch_person[$pers_clean] = true;
                 }
+
                 $excelJson = json_encode($tempData);
-                $msg = "✅ Found " . count($tempData) . " leads. Please set rules and save.";
+                $msg = "<span style='color:green;'>✅ Found $totalInFile records in Excel. " . count($tempData) . " unique leads ready for preview & upload.</span>";
+                if ($skippedDuplicates > 0) {
+                    $msg .= " <span style='color:#dc3545;'>($skippedDuplicates duplicate records automatically skipped).</span>";
+                }
             }
         } catch (Exception $e) {
             $msg = $e->getMessage();
@@ -104,41 +149,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Import Leads | VTL CRM</title>
-    <link rel="shortcut icon" type="image/x-icon" href="img/vtllogo.png" />
+    <link rel="shortcut icon" type="image/x-icon" href="<?php echo $path_prefix; ?>img/vtllogo.png" />
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/theme.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link href="https://unpkg.com/tabulator-tables@5.5.0/dist/css/tabulator_bootstrap5.min.css" rel="stylesheet">
     <style>
-        /* FIX: Fixed Footer Logic */
-.footer {
-    position: fixed;
-    bottom: 0;
-    right: 0;
-    width: calc(100% - var(--sidebar-width));
-    height: var(--footer-height);
-    background: #fff;
-    border-top: 1px solid #e2e8f0;
-    
-    /* Flexbox properties for centering */
-    display: flex;
-    align-items: center;      /* Vertically center (upar-niche thi) */
-    justify-content: center;   /* Horizontally center (left-right thi) */
-    
-    z-index: 1000;
-    transition: all 0.3s ease-in-out;
-}
-
-/* AA ADD KARO: Paragraph no default margin center thava nathi detu */
-.footer p {
-    margin: 0 !important;      /* Default margin kadhi nakho */
-    padding: 0;
-    text-align: center;        /* Horizontal alignment mate safely */
-    width: 100%;               /* Poori width vapre jethi alignment barobar rahe */
-}
-
-
-
         .crm-section-card {
             background: white;
             border-radius: 12px;
@@ -395,7 +411,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
-                        alert("Successfully saved!");
+                        alert(res.message || "Successfully saved!");
                         window.location.href = "leads.php";
                     } else {
                         alert(res.message || "Failed to save leads.");

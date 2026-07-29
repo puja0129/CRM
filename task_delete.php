@@ -3,37 +3,26 @@ require 'config.php';
 require 'functions.php';
 requireLogin();
 
-if ($_SESSION['role'] !== 'admin') {
+$role = getUserRole();
+if (!in_array($role, ['admin', 'tm', 'manager'])) {
+    setFlash('error', 'Access denied.');
     header("Location: dashboard.php");
     exit;
 }
 
-$id = $_GET['id'] ?? null;
-$type = $_GET['type'] ?? 'regular';
+$id = ($_SERVER['REQUEST_METHOD'] === 'POST') ? ($_POST['id'] ?? null) : ($_GET['id'] ?? null);
+$type = ($_SERVER['REQUEST_METHOD'] === 'POST') ? ($_POST['type'] ?? 'regular') : 'automation'; // Assume automation if from GET link in tasks.php
 
 if ($id) {
     if ($type === 'automation') {
-        /**
-         * STOP AUTOMATION
-         * We update the 'active' column to 0 so it stops generating daily.
-         * If you want to DELETE it permanently, change UPDATE to DELETE.
-         */
-        $stmt = $pdo->prepare("UPDATE task_master SET active = 0 WHERE tid = ?");
-        $stmt->execute([$id]);
-        $message = "Automation task stopped successfully.";
+        $pdo->prepare("UPDATE task_master SET active = 0 WHERE tid = ?")->execute([$id]);
+        setFlash('success', 'Automation stopped.');
     } else {
-        /**
-         * DELETE REGULAR TASK
-         */
-        // First delete subtasks due to foreign key constraints
         $pdo->prepare("DELETE FROM subtasks WHERE task_id = ?")->execute([$id]);
-        // Then delete the main task
         $pdo->prepare("DELETE FROM tasks WHERE id = ?")->execute([$id]);
-        $message = "Regular task deleted successfully.";
+        setFlash('success', 'Task deleted.');
     }
-
-    header("Location: tasks.php?success=" . urlencode($message));
-} else {
-    header("Location: tasks.php");
 }
+header("Location: tasks.php");
+exit;
 exit;

@@ -4,7 +4,7 @@ require 'functions.php';
 requireLogin();
 
 $role = getUserRole();
-if (!in_array($role, ['admin', 'sales'])) {
+if (!in_array($role, ['admin', 'sales', 'manager'])) {
     die("Access denied.");
 }
 

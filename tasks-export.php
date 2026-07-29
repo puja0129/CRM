@@ -45,7 +45,7 @@ $sql1 = "SELECT t.id, t.task_date, t.task_title, t.status,
 $where1 = [];
 $params1 = [];
 
-if ($role !== 'admin') {
+if ($role !== 'admin' && $role !== 'manager') {
     $where1[] = "(t.created_by = ? OR t.assigned_to = ?)";
     $params1[] = $userId; $params1[] = $userId;
 } elseif (!empty($assigned_filter)) {
@@ -75,7 +75,7 @@ $sql2 = "SELECT tm.tid as id, CURDATE() as task_date, tm.name as task_title,
 $where2 = ["tm.active = 1"];
 $params2 = [];
 
-if ($role !== 'admin') { $where2[] = "tm.sid = ?"; $params2[] = $userId; }
+if ($role !== 'admin' && $role !== 'manager') { $where2[] = "tm.sid = ?"; $params2[] = $userId; }
 elseif (!empty($assigned_filter)) { $where2[] = "tm.sid = ?"; $params2[] = $assigned_filter; }
 
 if ($status_filter) {

@@ -19,6 +19,12 @@ $leadStmt->execute([$lead_id]);
 $lead = $leadStmt->fetch(PDO::FETCH_ASSOC);
 if (!$lead) { die("Invalid lead"); }
 
+/* ---------- SELF-HEALING DB ---------- */
+try {
+    $pdo->exec("ALTER TABLE quotadetail ADD COLUMN IF NOT EXISTS lead_id INT NULL AFTER qid");
+    $pdo->exec("ALTER TABLE quotadetail ADD COLUMN IF NOT EXISTS created_by INT NULL AFTER lead_id");
+} catch (Exception $e) {}
+
 /* ---------- FORM SUBMIT ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quotation'])) {
     
@@ -49,10 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quotation'])) 
     $gst_amount  = (($base_price + $addon_total) * $gst_percent) / 100;
     $grand_total = $base_price + $addon_total + $gst_amount;
 
-    $stmt = $pdo->prepare("INSERT INTO quotadetail (company_name, person_name, mobile, email, meeting_address, p_name, p_description, p_price, discount_amount, p_service, p_websitetype, p_feature, p_terms, addon_hosting, addon_server, addon_domain, addon_maintenance, api, ads, gst_percent, gst_amount, addon_total, grand_total) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+    $stmt = $pdo->prepare("INSERT INTO quotadetail (lead_id, created_by, company_name, person_name, mobile, email, meeting_address, p_name, p_description, p_price, discount_amount, p_service, p_websitetype, p_feature, p_terms, addon_hosting, addon_server, addon_domain, addon_maintenance, api, ads, gst_percent, gst_amount, addon_total, grand_total) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
 
     $stmt->execute([
-        $lead['company_name'], $lead['person_name'], $lead['mobile'], $lead['email'], $meeting_addr,
+        $lead_id, $_SESSION['id'], $lead['company_name'], $lead['person_name'], $lead['mobile'], $lead['email'], $meeting_addr,
         $p_name, $p_description, $p_price, $discount_amount, $p_service, $p_websitetype,
         $p_feature, $p_terms, $addon_hosting, $addon_server, $addon_domain, $addon_maintenance, $api, $ads,
         $gst_percent, $gst_amount, $addon_total, $grand_total
@@ -74,54 +80,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quotation'])) 
     <link rel="stylesheet" type="text/css" href="assets/css/theme.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <style>
-        :root { 
-            --sidebar-width: 260px;
-            --footer-height: 60px;
-            --crm-bg: #f8f9fa; 
-        }
-
-        body {
-            background-color: var(--crm-bg);
-            margin: 0;
-        }
-
-        .nxl-container { 
-            margin-left: var(--sidebar-width);
-            transition: all 0.3s ease-in-out;
-            min-height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            /* Footer ni jagya mate padding */
-            padding-bottom: var(--footer-height) !important;
-        }
-
-        .nxl-content { 
-            flex: 1 0 auto; 
-        }
-
-        footer {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            width: calc(100% - var(--sidebar-width));
-            height: var(--footer-height);
-            background: #fff;
-            border-top: 1px solid #e2e8f0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            transition: all 0.3s ease-in-out;
-        }
-
-
-
-
-        @media (max-width: 991px) {
-            .nxl-container { margin-left: 0 !important; }
-            footer { width: 100% !important; }
-        }
-        /* FIXED FOOTER LOGIC END */
         .dynamic-row { display: flex; gap: 8px; margin-bottom: 10px; }
         .remove-btn { color: #ea5455; cursor: pointer; border: 1px solid #ea5455; background: #feeaea; border-radius: 4px; padding: 5px 10px; }
         .remove-btn:hover { background: #ea5455; color: #fff !important; }
@@ -293,8 +251,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_quotation'])) 
                 </form>
             </div>
         </div>
+        <?php include 'footer.php' ?>
     </main>
-      <?php include 'footer.php' ?>
     <script>
         function addRow(id, name) {
             let container = document.getElementById(id);

@@ -85,4 +85,40 @@ if (isset($_GET['ajax_toggle'])) {
         exit;
     }
 }
+
+// 4. Handle Regular Task Status Change (POST)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['task_id'])) {
+    $task_id = (int)$_POST['task_id'];
+    $new_status = $_POST['status'];
+
+    try {
+        // Security check for Tech Manager
+        if (strtolower(getUserRole()) === 'tm') {
+            $stmt = $pdo->prepare("SELECT assigned_to, created_by FROM tasks WHERE id = ?");
+            $stmt->execute([$task_id]);
+            $task = $stmt->fetch();
+            
+            if ($task) {
+                $stmtUser = $pdo->prepare("SELECT role FROM users WHERE id = ?");
+                $stmtUser->execute([$task['assigned_to']]);
+                $target_role = $stmtUser->fetchColumn();
+                
+                if ($target_role !== 'tech' && $task['assigned_to'] != $current_sid && $task['created_by'] != $current_sid) {
+                    echo "error: access denied";
+                    exit;
+                }
+            }
+        }
+
+        $stmt = $pdo->prepare("UPDATE tasks SET status = ? WHERE id = ?");
+        if ($stmt->execute([$new_status, $task_id])) {
+            echo "success";
+        } else {
+            echo "error";
+        }
+    } catch (Exception $e) {
+        echo "error: " . $e->getMessage();
+    }
+    exit;
+}
 ?>

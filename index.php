@@ -22,15 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$username]);
     $user = $stmt->fetch();
 
-    if ($user && password_verify($password, $user['password'])) {
-        /**
-         * FIX: Changing 'user_id' to 'id'
-         * This matches the $current_sid = $_SESSION['id'] check in task-daily.php
-         */
-        $_SESSION['id'] = $user['id']; 
-        $_SESSION['username'] = $user['username'];
-        $_SESSION['role'] = $user['role'];
-        $login_status = 'success';
+    if ($user && $user['username'] === $username && password_verify($password, $user['password'])) {
+        // Admins bypass approval; others must be active
+        if ($user['role'] !== 'admin' && ($user['status'] ?? 'inactive') !== 'active') {
+            $login_status = 'pending';
+        } else {
+            $_SESSION['id'] = $user['id']; 
+            $_SESSION['username'] = $user['username'];
+            $_SESSION['role'] = $user['role'];
+            $_SESSION['avatar'] = $user['avatar'] ?? '';
+            $login_status = 'success';
+        }
     } else {
         $login_status = 'error';
     }
@@ -46,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" type="text/css" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="assets/css/crm-responsive.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <style>
@@ -96,6 +99,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center; justify-content: center;
             margin: 0 auto 1.5rem;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            animation: logoPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) both,
+                       logoGlow 2.5s ease-in-out 0.8s infinite;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            animation: logoSpin 0.6s ease-in-out;
+        }
+
+        @keyframes logoPop {
+            0%   { opacity: 0; transform: scale(0.3) rotate(-15deg); }
+            60%  { transform: scale(1.15) rotate(5deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+            50%       { box-shadow: 0 10px 30px -3px rgba(37,99,235,0.35), 0 0 0 6px rgba(37,99,235,0.08); }
+        }
+
+        @keyframes logoSpin {
+            0%   { transform: scale(1) rotate(0deg); }
+            50%  { transform: scale(1.15) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
         }
 
         .form-control {
@@ -197,14 +225,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             const status = "<?= $login_status ?>";
             
             if (status === "success") {
-                Toast.fire({
+                Swal.fire({
                     icon: 'success',
-                    title: 'Login successful!',
-                    text: 'Redirecting to dashboard...'
+                    title: 'Login Successful!',
+                    text: 'Welcome back! Redirecting to your dashboard...',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
                 });
                 setTimeout(() => {
                     window.location.href = 'dashboard.php';
                 }, 2000);
+            } else if (status === "pending") {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Account Pending Approval',
+                    html: '<p class="mb-0">Your account has been created but is <strong>waiting for admin approval</strong>.<br><br>Please contact your administrator to activate your account.</p>',
+                    confirmButtonText: 'OK, Got it',
+                    confirmButtonColor: '#f59e0b',
+                });
             } else if (status === "error") {
                 Toast.fire({
                     icon: 'error',

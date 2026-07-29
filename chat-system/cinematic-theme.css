@@ -1,0 +1,221 @@
+/* ============================================================
+   CINEMATIC 3D EVOLUTION THEME — VTL CRM CHAT
+   Ultra-sleek, Glassmorphism, Mesh Gradients, 3D Depth
+   ============================================================ */
+
+[data-theme="cinematic"] {
+    /* Core Cinematic Palette */
+    --bg-app: #050505;
+    --bg-mesh: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+               radial-gradient(at 50% 0%, hsla(225,39%,25%,1) 0, transparent 50%), 
+               radial-gradient(at 100% 0%, hsla(339,49%,25%,1) 0, transparent 50%), 
+               radial-gradient(at 0% 100%, hsla(321,20%,10%,1) 0, transparent 50%), 
+               radial-gradient(at 80% 100%, hsla(220,100%,15%,1) 0, transparent 50%), 
+               radial-gradient(at 0% 50%, hsla(250,50%,12%,1) 0, transparent 50%);
+    
+    --glass-bg: rgba(10, 10, 20, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-blur: blur(30px) saturate(200%);
+    
+    --text-primary: #ffffff;
+    --text-secondary: #8e8eb2;
+    --accent: #8b5cf6;
+    --accent-glow: 0 0 20px rgba(139, 92, 246, 0.5);
+    
+    --bubble-sent: rgba(139, 92, 246, 0.3);
+    --bubble-recv: rgba(255, 255, 255, 0.05);
+    
+    --border: rgba(255, 255, 255, 0.03);
+}
+
+/* ── Typography Evolution ── */
+[data-theme="cinematic"] {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+}
+
+/* ── Global Theme Application ── */
+[data-theme="cinematic"] body {
+    background: var(--bg-app);
+    background-image: var(--bg-mesh);
+    background-attachment: fixed;
+    color: var(--text-primary);
+}
+
+[data-theme="cinematic"] #app {
+    background: transparent !important;
+}
+
+/* ── Sidebar Glassmorphism ── */
+[data-theme="cinematic"] #sidebar {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    border-right: 1px solid var(--glass-border) !important;
+}
+
+[data-theme="cinematic"] #sidebar-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+}
+
+[data-theme="cinematic"] .user-item {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    margin: 4px 10px;
+    background: transparent;
+}
+
+[data-theme="cinematic"] .user-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    transform: translateX(5px);
+}
+
+[data-theme="cinematic"] .user-item.active {
+    background: rgba(123, 47, 247, 0.15) !important;
+    border-left: 3px solid var(--accent);
+}
+
+/* ── Glowing Status Rings ── */
+[data-theme="cinematic"] .status-dot {
+    box-shadow: var(--accent-glow);
+    border: 2px solid rgba(0,0,0,0.5);
+}
+
+[data-theme="cinematic"] .avatar-wrap {
+    position: relative;
+    padding: 2px;
+}
+
+[data-theme="cinematic"] .user-item[data-status="online"] .avatar {
+    border: 2px solid #4caf50;
+    box-shadow: 0 0 10px rgba(76, 175, 80, 0.4);
+}
+
+/* ── Chat Window Cinematic ── */
+[data-theme="cinematic"] #chat-window {
+    background: transparent !important;
+}
+
+[data-theme="cinematic"] #chat-header {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border) !important;
+}
+
+[data-theme="cinematic"] #chat-body {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+/* ── 3D Message Bubbles ── */
+[data-theme="cinematic"] .msg {
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37),
+                inset 1px 1px 2px rgba(255, 255, 255, 0.1);
+    transition: transform 0.2s ease;
+}
+
+[data-theme="cinematic"] .msg-wrap.sent .msg {
+    background: var(--bubble-sent) !important;
+    border-radius: 20px 20px 4px 20px !important;
+    border: 1px solid rgba(123, 47, 247, 0.3) !important;
+}
+
+[data-theme="cinematic"] .msg-wrap.recv .msg {
+    background: var(--bubble-recv) !important;
+    border-radius: 20px 20px 20px 4px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="cinematic"] .msg:hover {
+    transform: scale(1.01);
+}
+
+[data-theme="cinematic"] .msg-wrap.sent .msg::before,
+[data-theme="cinematic"] .msg-wrap.recv .msg::before {
+    display: none; /* Hide old tails for 3D rounded look */
+}
+
+/* ── Input Area Evolution ── */
+[data-theme="cinematic"] #input-area {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    border-top: 1px solid var(--glass-border) !important;
+    padding: 15px 25px !important;
+}
+
+[data-theme="cinematic"] .text-input-wrap {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 25px !important;
+}
+
+[data-theme="cinematic"] #msg-input {
+    color: #fff !important;
+}
+
+[data-theme="cinematic"] .send-btn {
+    background: var(--accent) !important;
+    box-shadow: var(--accent-glow);
+}
+
+/* ── Top Priority Badge ── */
+.priority-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    font-weight: 800;
+    margin-bottom: 2px;
+    display: block;
+}
+
+[data-theme="cinematic"] .user-item.priority-chat {
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    background: rgba(139, 92, 246, 0.05);
+}
+
+[data-theme="cinematic"] .user-item.priority-chat .avatar {
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+}
+
+/* ── Mute Icon subtle grey ── */
+.mute-badge {
+    color: #8696a0 !important;
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+/* ── Scrollbar ── */
+[data-theme="cinematic"] ::-webkit-scrollbar {
+    width: 5px;
+}
+[data-theme="cinematic"] ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+[data-theme="cinematic"] ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* ── Animations ── */
+@keyframes glowPulse {
+    0% { box-shadow: 0 0 5px rgba(123, 47, 247, 0.4); }
+    50% { box-shadow: 0 0 20px rgba(123, 47, 247, 0.8); }
+    100% { box-shadow: 0 0 5px rgba(123, 47, 247, 0.4); }
+}
+
+/* ── Real-time Movement Effects ── */
+.user-item.moving-top {
+    animation: moveToTopGlow 1.5s ease;
+    z-index: 10;
+}
+
+@keyframes moveToTopGlow {
+    0% { background: rgba(139, 92, 246, 0.4); transform: scale(1.02); }
+    100% { background: transparent; transform: scale(1); }
+}
+
+[data-theme="cinematic"] .active .avatar {
+    animation: glowPulse 2s infinite;
+}

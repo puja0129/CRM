@@ -1,0 +1,108 @@
+/* ============================================================
+   MESSAGE FORMATS CSS — Special message type styles
+   VTL CRM Chat System
+   ============================================================ */
+
+/* Code Snippet */
+.code-snippet {
+  background: #f0f2f5;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 340px;
+  font-size: 13px;
+  border: 1px solid #e9edef;
+}
+[data-theme="dark"] .code-snippet {
+  background: #1e1e2e;
+  border-color: #2a2a3c;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #e9edef;
+  color: #111b21;
+  font-size: 12px;
+  border-bottom: 1px solid #d1d7db;
+}
+[data-theme="dark"] .code-header {
+  background: #2a2a3c;
+  color: #cdd6f4;
+  border-bottom: none;
+}
+.code-header span { flex: 1; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.copy-code-btn {
+  border: none; background: transparent; color: inherit;
+  cursor: pointer; padding: 2px 6px; border-radius: 4px;
+  font-size: 12px; transition: background 0.2s;
+}
+.copy-code-btn:hover { background: rgba(0,0,0,0.1); }
+[data-theme="dark"] .copy-code-btn:hover { background: rgba(255,255,255,0.1); }
+
+.code-snippet pre {
+  margin: 0; padding: 12px; overflow-x: auto;
+  color: #111b21;
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px; line-height: 1.5;
+}
+[data-theme="dark"] .code-snippet pre { color: #cdd6f4; }
+.code-snippet code { background: transparent; color: inherit; }
+
+/* Link Preview */
+.link-preview {
+  display: block; border-radius: 8px; overflow: hidden;
+  background: rgba(0,0,0,0.03); text-decoration: none;
+  color: inherit; max-width: 320px; transition: transform 0.15s;
+}
+[data-theme="dark"] .link-preview { background: rgba(0,0,0,0.15); }
+.link-preview:hover { transform: scale(1.01); }
+.link-img { width: 100%; max-height: 160px; object-fit: cover; display: block; }
+.link-content { padding: 10px 12px; }
+.link-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #111b21; }
+[data-theme="dark"] .link-title { color: #e9edef; }
+.link-desc  { font-size: 12px; color: #667781; margin-bottom: 6px; line-height: 1.4; }
+.link-url   { font-size: 11px; color: #53bdeb; display: flex; align-items: center; gap: 3px; }
+
+/* Location Card */
+.location-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; background: rgba(0,0,0,0.03); border-radius: 8px;
+  text-decoration: none; color: inherit; min-width: 200px; transition: background 0.2s;
+}
+[data-theme="dark"] .location-card { background: rgba(0,0,0,0.15); }
+.location-card:hover { background: rgba(0,0,0,0.08); }
+
+.location-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #ff5f40, #ff9500);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1.3rem; flex-shrink: 0;
+}
+.location-info { min-width: 0; }
+.location-title  { font-size: 14px; font-weight: 600; color: #111b21; }
+[data-theme="dark"] .location-title { color: #e9edef; }
+.location-address { font-size: 12px; color: #667781; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.location-coords  { font-size: 11px; color: #8696a0; margin-top: 2px; }
+
+/* Contact Card */
+.contact-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; border-radius: 8px;
+  background: rgba(0,0,0,0.03); min-width: 200px;
+}
+[data-theme="dark"] .contact-card { background: rgba(0,0,0,0.15); }
+
+.contact-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; color: #fff; flex-shrink: 0;
+}
+.contact-info { min-width: 0; }
+.contact-name   { font-size: 14px; font-weight: 600; color: #111b21; }
+[data-theme="dark"] .contact-name { color: #e9edef; }
+.contact-detail { font-size: 12px; color: #667781; margin-top: 3px; display: flex; align-items: center; gap: 5px; }

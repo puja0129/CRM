@@ -87,8 +87,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // --- PHP Task Processing End ---
 
 // યુઝર્સ લિસ્ટ ફેચ કરવું
-if ($role === 'admin') {
+if ($role === 'admin' || $role === 'manager') {
     $users = $pdo->query("SELECT id, username FROM users ORDER BY username ASC")->fetchAll();
+} elseif ($role === 'tm') {
+    $stmt = $pdo->prepare("SELECT id, username FROM users WHERE role = 'tech' OR id = ? ORDER BY username ASC");
+    $stmt->execute([$userId]);
+    $users = $stmt->fetchAll();
 } else {
     $stmt = $pdo->prepare("SELECT id, username FROM users WHERE role = 'sales' ORDER BY username ASC");
     $stmt->execute();
@@ -109,11 +113,22 @@ if ($role === 'admin') {
     <link rel="stylesheet" type="text/css" href="assets/css/theme.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
         :root {
             --crm-blue: #4361ee;
+            --crm-indigo: #6366f1;
             --sidebar-width: 260px;
             --footer-height: 60px;
+            --ios-switch-bg: #e9e9ea;
+            --ios-switch-active: #34c759;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
         }
 
         .nxl-container {
@@ -125,71 +140,104 @@ if ($role === 'admin') {
             padding-bottom: var(--footer-height) !important;
         }
 
-        .nxl-content {
-            flex: 1 0 auto;
-        }
+        .text-dark-blue { color: #0f172a; }
 
-        footer {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            width: calc(100% - var(--sidebar-width));
-            height: var(--footer-height);
-            background: #fff;
-            border-top: 1px solid #e2e8f0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
+        /* Glassmorphism Task Block */
         .task-block {
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            background: #fff;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6) !important;
+            border-radius: 20px;
             margin-bottom: 25px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
         }
-
-        .task-block-header {
-            background: #f8fafc;
-            padding: 15px 20px;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .task-block:hover {
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
         }
 
         .subtask-container {
-            margin-left: 20px;
-            padding-left: 20px;
-            border-left: 3px solid var(--crm-blue);
+            margin-left: 10px;
+            padding-left: 25px;
+            border-left: 2px solid #e2e8f0;
+            position: relative;
             margin-top: 15px;
         }
-
-        .subtask-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
+        .subtask-container::before {
+            content: '';
+            position: absolute;
+            left: -2px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--crm-blue), transparent);
         }
 
-        .remove-btn {
-            color: #ea5455;
+        /* iOS Style Switch */
+        .form-check-input {
+            width: 3.5rem !important;
+            height: 1.8rem !important;
+            background-color: var(--ios-switch-bg) !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='white'/%3e%3c/svg%3e") !important;
+            border: none !important;
+            border-radius: 2rem !important;
+            transition: background-position .15s ease-in-out, background-color .15s ease-in-out !important;
             cursor: pointer;
-            border: 1px solid #ea5455;
-            background: #feeaea;
-            border-radius: 6px;
-            padding: 5px 12px;
+        }
+        .form-check-input:checked {
+            background-color: var(--ios-switch-active) !important;
+            background-position: right center !important;
+        }
+        .form-check-input:focus {
+            box-shadow: none !important;
+        }
+
+        /* 3D Gradient Button */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--crm-indigo), var(--crm-blue)) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 0 #312e81, 0 10px 20px rgba(99, 102, 241, 0.3) !important;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            color: #fff !important;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #312e81, 0 15px 25px rgba(99, 102, 241, 0.4) !important;
+        }
+        .btn-primary:active {
+            transform: translateY(2px) !important;
+            box-shadow: 0 2px 0 #312e81 !important;
         }
 
         .border-dashed {
-            border-style: dashed !important;
-            border-width: 2px !important;
+            border: 2px dashed #cbd5e1 !important;
+            background: #f8fafc !important;
+            color: #64748b !important;
+            transition: all 0.3s ease !important;
         }
+        .border-dashed:hover {
+            border-color: var(--crm-blue) !important;
+            background: #f0f7ff !important;
+            color: var(--crm-blue) !important;
+        }
+
+        .btn-soft-danger {
+            background-color: rgba(234, 84, 85, 0.1);
+            color: #ea5455;
+            border: none;
+        }
+        .btn-soft-danger:hover {
+            background-color: #ea5455;
+            color: #fff;
+        }
+
+        .transition-all { transition: all 0.2s ease-in-out; }
 
         @media (max-width: 991px) {
             .nxl-container { margin-left: 0 !important; }
-            footer { width: 100% !important; }
         }
     </style>
 </head>
@@ -199,76 +247,107 @@ if ($role === 'admin') {
     <?php include './navbar.php'; ?>
 
     <main class="nxl-container">
-        <div class="nxl-content">
-            <div class="page-header p-4 d-flex justify-content-between align-items-center">
-                <h5 class="fw-bold mb-0">Assign Task Bundle</h5>
+        <div class="nxl-content container-fluid py-4">
+            
+            <div class="d-flex align-items-center justify-content-between mb-4 px-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-4 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="bi bi-calendar-plus fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-800 text-dark-blue mb-0">Assign Task Bundle</h3>
+                        <p class="text-muted small mb-0 fw-500">Schedule and assign tasks to your team members</p>
+                    </div>
+                </div>
+                <a href="tasks.php" class="btn btn-sm d-inline-flex align-items-center gap-2 px-4 py-2 bg-white border-0 shadow-sm rounded-pill text-muted fw-bold transition-all">
+                    <i class="bi bi-arrow-left fs-6"></i>
+                    <span style="font-size: 11px; letter-spacing: 1px;">BACK TO TASKS</span>
+                </a>
             </div>
 
-            <div class="main-content p-4">
+            <div class="main-content px-2">
                 <form method="POST" enctype="multipart/form-data">
-                    <div class="card border-0 shadow-sm rounded-4">
-                        <div class="card-body p-4">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden" style="background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px);">
+                        <div class="card-body p-4 p-md-5">
 
-                            <div class="row mb-4 g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label fw-bold small text-muted">📅 DATE</label>
-                                    <input type="date" name="task_date" class="form-control rounded-3" value="<?= date('Y-m-d'); ?>">
+                            <div class="row mb-5 g-4">
+                                <div class="col-md-6">
+                                    <div class="p-4 rounded-4 bg-white shadow-sm border border-light">
+                                        <label class="form-label fw-800 small text-dark-blue mb-3 d-flex align-items-center gap-2 text-uppercase" style="letter-spacing: 0.5px;">
+                                            <i class="bi bi-calendar-event text-primary"></i> Target Date
+                                        </label>
+                                        <input type="date" name="task_date" class="form-control border-0 bg-light p-3 fw-bold rounded-3" value="<?= date('Y-m-d'); ?>" style="font-size: 15px;">
+                                    </div>
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-bold small text-muted">👤 RECIPIENT(S)</label>
-                                    <select name="assigned_to[]" class="form-select" <?= ($role === 'admin') ? 'multiple' : ''; ?> required>
-                                        <?php foreach ($users as $u): ?>
-                                            <option value="<?= $u['id'] ?>"><?= htmlspecialchars($u['username']) ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-bold small text-muted">📎 ATTACHMENT</label>
-                                    <input type="file" name="task_file" class="form-control rounded-3">
+                                <div class="col-md-6">
+                                    <div class="p-4 rounded-4 bg-white shadow-sm border border-light">
+                                        <label class="form-label fw-800 small text-dark-blue mb-3 d-flex align-items-center gap-2 text-uppercase" style="letter-spacing: 0.5px;">
+                                            <i class="bi bi-people text-primary"></i> Team Member(S)
+                                        </label>
+                                        <select name="assigned_to[]" class="form-select border-0 bg-light p-3 fw-bold rounded-3 h-auto" <?= ($role === 'admin') ? 'multiple' : ''; ?> required style="min-height: 55px; font-size: 15px;">
+                                            <?php foreach ($users as $u): ?>
+                                                <option value="<?= $u['id'] ?>"><?= htmlspecialchars($u['username']) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
 
                             <?php if ($role === 'admin'): ?>
-                                <div class="mb-4 p-3 rounded-4 border" style="background: #f8faff; border-color: #dbeafe !important;">
+                                <div class="mb-5 p-4 rounded-4 border-0 animate__animated animate__fadeIn" style="background: #f0f7ff; box-shadow: inset 0 0 20px rgba(67, 97, 238, 0.05);">
                                     <div class="form-check form-switch d-flex align-items-center">
-                                        <input class="form-check-input me-3" type="checkbox" name="is_daily" id="dailyCheck" style="width: 3em; height: 1.5em;">
+                                        <input class="form-check-input me-4" type="checkbox" name="is_daily" id="dailyCheck">
                                         <div>
-                                            <label class="form-check-label fw-bold text-primary mb-0" for="dailyCheck">SET AS DAILY AUTOMATION TASK</label>
-                                            <p class="text-muted small mb-0">Will sync with subtasks table for structured tracking.</p>
+                                            <label class="form-check-label fw-800 text-dark-blue mb-1 fs-15" for="dailyCheck" style="cursor: pointer;">Set as Daily Automation Task</label>
+                                            <p class="text-muted small mb-0 fw-500">This will repeat this task bundle automatically every day for selected users.</p>
                                         </div>
                                     </div>
                                 </div>
                             <?php endif; ?>
 
                             <div id="taskWrapper">
-                                <div class="task-block" id="block_0">
-                                    <div class="task-block-header">
-                                        <span class="fw-bold text-primary text-uppercase small"><i class="bi bi-layers-fill me-2"></i>Task Bundle #1</span>
+                                <div class="task-block mb-4 animate__animated animate__fadeInUp" id="block_0">
+                                    <div class="task-block-header bg-transparent border-bottom-0 pt-4 px-4 pb-0">
+                                        <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-bold shadow-sm" style="font-size: 10px; letter-spacing: 1px;">
+                                            <i class="bi bi-layers-fill me-2 text-white-50"></i>TASK BUNDLE #1
+                                        </span>
                                     </div>
                                     <div class="task-block-body p-4">
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">Primary Task Title *</label>
-                                            <input type="text" name="task_titles[]" class="form-control form-control-lg border-2 shadow-none" placeholder="e.g. Cold Calling" required>
+                                        <div class="mb-4">
+                                            <label class="form-label fw-800 text-dark-blue mb-2 text-uppercase small" style="letter-spacing: 0.5px;">Primary Task Title *</label>
+                                            <input type="text" name="task_titles[]" class="form-control form-control-lg border-0 bg-white shadow-sm rounded-3 p-3 fw-600" 
+                                                   style="font-size: 16px;" placeholder="e.g. Morning Sales Calls" required>
                                         </div>
-                                        <div class="subtask-container">
-                                            <label class="form-label fw-bold small text-muted mb-2">Action Items:</label>
+                                        <div class="subtask-container ps-4 mt-4">
+                                            <label class="form-label fw-800 small text-muted mb-3 d-block text-uppercase" style="letter-spacing: 1px;">Action Checklist:</label>
                                             <div id="sublist_0">
-                                                <div class="subtask-row">
-                                                    <input type="text" name="subtasks[0][]" class="form-control border-light shadow-none" placeholder="Step 1...">
+                                                <div class="subtask-row mb-3 d-flex align-items-center gap-3">
+                                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 24px; height: 24px;">
+                                                        <i class="bi bi-check2 fs-14"></i>
+                                                    </div>
+                                                    <input type="text" name="subtasks[0][]" class="form-control border-0 bg-white shadow-sm py-2 px-3 rounded-3 fs-14 fw-500" placeholder="e.g. Prepare lead list">
                                                 </div>
                                             </div>
-                                            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="addSub(0)">+ Add Item</button>
+                                            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-bold d-flex align-items-center gap-2" onclick="addSub(0)">
+                                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 20px; height: 20px; box-shadow: 0 2px 5px rgba(67, 97, 238, 0.4);">
+                                                    <i class="bi bi-plus fs-14"></i>
+                                                </div>
+                                                <span class="text-primary" style="font-size: 11px; letter-spacing: 0.5px;">ADD ITEM</span>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <button type="button" class="btn btn-outline-primary w-100 py-3 border-dashed rounded-4 fw-bold" onclick="addTaskGroup()">
-                                <i class="bi bi-plus-circle-dotted me-2"></i> ADD ANOTHER TASK BUNDLE
+                            <button type="button" class="btn btn-outline-primary w-100 py-3 border-dashed rounded-4 fw-bold mb-5 transition-all" 
+                                    style="border-width: 2px !important; background: #fcfdff;" onclick="addTaskGroup()">
+                                <i class="bi bi-plus-circle me-2"></i> ADD ANOTHER TASK BUNDLE
                             </button>
 
-                            <div class="text-end mt-4">
-                                <button type="submit" class="btn btn-primary px-5 shadow">Send Tasks</button>
+                            <div class="text-center pt-2">
+                                <button type="submit" class="btn btn-primary px-5 py-3 rounded-pill shadow-lg fw-bold" style="min-width: 220px;">
+                                    <i class="bi bi-send-fill me-2"></i> SEND TASKS
+                                </button>
                             </div>
 
                         </div>
@@ -287,24 +366,36 @@ if ($role === 'admin') {
             taskCounter++;
             const wrapper = document.getElementById('taskWrapper');
             const div = document.createElement('div');
-            div.className = 'task-block animate__animated animate__fadeInUp';
+            div.className = 'task-block mb-4 animate__animated animate__fadeInUp';
             div.innerHTML = `
-                <div class="task-block-header">
-                    <span class="fw-bold text-primary text-uppercase small">Task Bundle #${taskCounter + 1}</span>
-                    <button type="button" class="btn btn-link text-danger p-0 text-decoration-none" onclick="this.closest('.task-block').remove()">Remove</button>
+                <div class="task-block-header bg-transparent border-bottom-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                    <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-bold shadow-sm" style="font-size: 10px; letter-spacing: 1px;">
+                        <i class="bi bi-layers-fill me-2 text-white-50"></i>TASK BUNDLE #${taskCounter + 1}
+                    </span>
+                    <button type="button" class="btn btn-link text-danger p-0 text-decoration-none fw-bold" style="font-size: 11px; letter-spacing: 0.5px;" onclick="this.closest('.task-block').remove()">REMOVE BUNDLE</button>
                 </div>
                 <div class="task-block-body p-4">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Primary Task Title *</label>
-                        <input type="text" name="task_titles[]" class="form-control border-2" required>
+                    <div class="mb-4">
+                        <label class="form-label fw-800 text-dark-blue mb-2 text-uppercase small" style="letter-spacing: 0.5px;">Primary Task Title *</label>
+                        <input type="text" name="task_titles[]" class="form-control form-control-lg border-0 bg-white shadow-sm rounded-3 p-3 fw-600" 
+                               style="font-size: 16px;" placeholder="e.g. Next Activity" required>
                     </div>
-                    <div class="subtask-container">
+                    <div class="subtask-container ps-4 mt-4">
+                        <label class="form-label fw-800 small text-muted mb-3 d-block text-uppercase" style="letter-spacing: 1px;">Action Checklist:</label>
                         <div id="sublist_${taskCounter}">
-                            <div class="subtask-row">
-                                <input type="text" name="subtasks[${taskCounter}][]" class="form-control" placeholder="Action Item...">
+                            <div class="subtask-row mb-3 d-flex align-items-center gap-3">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 24px; height: 24px;">
+                                    <i class="bi bi-check2 fs-14"></i>
+                                </div>
+                                <input type="text" name="subtasks[${taskCounter}][]" class="form-control border-0 bg-white shadow-sm py-2 px-3 rounded-3 fs-14 fw-500" placeholder="Action Item...">
                             </div>
                         </div>
-                        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="addSub(${taskCounter})">+ Add Item</button>
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-bold d-flex align-items-center gap-2" onclick="addSub(${taskCounter})">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 20px; height: 20px; box-shadow: 0 2px 5px rgba(67, 97, 238, 0.4);">
+                                <i class="bi bi-plus fs-14"></i>
+                            </div>
+                            <span class="text-primary" style="font-size: 11px; letter-spacing: 0.5px;">ADD ITEM</span>
+                        </button>
                     </div>
                 </div>`;
             wrapper.appendChild(div);
@@ -313,10 +404,15 @@ if ($role === 'admin') {
         function addSub(groupId) {
             const list = document.getElementById(`sublist_${groupId}`);
             const row = document.createElement('div');
-            row.className = 'subtask-row';
+            row.className = 'subtask-row mb-3 d-flex align-items-center gap-3 animate__animated animate__fadeInLeft';
             row.innerHTML = `
-                <input type="text" name="subtasks[${groupId}][]" class="form-control" placeholder="Next step..." required>
-                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>`;
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 24px; height: 24px;">
+                    <i class="bi bi-check2 fs-14"></i>
+                </div>
+                <input type="text" name="subtasks[${groupId}][]" class="form-control border-0 bg-white shadow-sm py-2 px-3 rounded-3 fs-14 fw-500" placeholder="Next step..." required>
+                <button type="button" class="btn btn-sm btn-soft-danger rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 28px; height: 28px;" onclick="this.parentElement.remove()">
+                    <i class="bi bi-x fs-16"></i>
+                </button>`;
             list.appendChild(row);
         }
     </script>

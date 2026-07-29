@@ -19,8 +19,10 @@ $type_filter = isset($_GET['task_type']) ? $_GET['task_type'] : '';
 $assigned_filter = isset($_GET['assigned_user']) ? $_GET['assigned_user'] : '';
 
 // Fetch users for assigned user filter dropdown
-if ($role === 'admin') {
+if ($role === 'admin' || $role === 'manager') {
     $usersStmt = $pdo->query("SELECT id, username FROM users ORDER BY username ASC");
+} elseif ($role === 'tm') {
+    $usersStmt = $pdo->query("SELECT id, username FROM users WHERE role = 'tech' OR id = " . (int) $userId . " ORDER BY username ASC");
 } else {
     $usersStmt = $pdo->query("SELECT id, username FROM users WHERE id = " . (int) $userId);
 }
@@ -51,10 +53,19 @@ $sql1 = "SELECT t.id, t.task_title, t.task_date, t.status,
 $where1 = [];
 $params1 = [];
 
-if ($role !== 'admin') {
+if ($role !== 'admin' && $role !== 'tm' && $role !== 'manager') {
     $where1[] = "(t.created_by = ? OR t.assigned_to = ?)";
     $params1[] = $userId;
     $params1[] = $userId;
+} elseif ($role === 'tm') {
+    if (!empty($assigned_filter)) {
+        $where1[] = "t.assigned_to = ?";
+        $params1[] = $assigned_filter;
+    } else {
+        $where1[] = "(t.created_by = ? OR t.assigned_to = ? OR t.assigned_to IN (SELECT id FROM users WHERE role = 'tech'))";
+        $params1[] = $userId;
+        $params1[] = $userId;
+    }
 } elseif (!empty($assigned_filter)) {
     $where1[] = "t.assigned_to = ?";
     $params1[] = $assigned_filter;
@@ -110,9 +121,17 @@ $sql2 = "SELECT tm.tid as id, tm.name as task_title, ? as task_date,
 $where2 = ["tm.active = 1"];
 $params2 = [$date_from, $date_from, $date_from];
 
-if ($role !== 'admin') {
+if ($role !== 'admin' && $role !== 'tm' && $role !== 'manager') {
     $where2[] = "tm.sid = ?";
     $params2[] = $userId;
+} elseif ($role === 'tm') {
+    if (!empty($assigned_filter)) {
+        $where2[] = "tm.sid = ?";
+        $params2[] = $assigned_filter;
+    } else {
+        $where2[] = "(tm.sid = ? OR tm.sid IN (SELECT id FROM users WHERE role = 'tech'))";
+        $params2[] = $userId;
+    }
 } elseif (!empty($assigned_filter)) {
     $where2[] = "tm.sid = ?";
     $params2[] = $assigned_filter;
@@ -203,35 +222,13 @@ function parseAutoSubtaskStates($completed_subtasks)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tasks Detail View | CRM</title>
-    <link rel="shortcut icon" type="image/x-icon" href="img/vtllogo.png" />
+    <link rel="shortcut icon" type="image/x-icon" href="<?php echo $path_prefix; ?>img/vtllogo.png" />
     <link rel="stylesheet" type="text/css" href="assets/css/bootstrap.min.css" />
     <link rel="stylesheet" type="text/css" href="assets/css/theme.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        :root {
-            --sidebar-width: 260px;
-            --footer-height: 60px;
-            --crm-bg: #f8f9fa;
-        }
-
-        body {
-            background-color: var(--crm-bg);
-            margin: 0;
-        }
-
-        .nxl-container {
-            margin-left: var(--sidebar-width);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding-bottom: var(--footer-height) !important;
-            transition: all 0.3s ease;
-        }
-
-        .nxl-content {
-            flex: 1 0 auto;
-        }
-
+        .nxl-content { padding-bottom: 20px; }
         @media (max-width: 991px) {
             .nxl-container {
                 margin-left: 0 !important;
@@ -421,7 +418,7 @@ function parseAutoSubtaskStates($completed_subtasks)
                                 <th style="width: 45%;">Task Details</th>
                                 <th>Status</th>
                                 <th>Assignee</th>
-                                <?php if ($role === 'admin'): ?>
+                                <?php if ($role === 'admin' || $role === 'tm' || $role === 'manager'): ?>
                                     <th class="text-end pe-3">Actions</th><?php endif; ?>
                             </tr>
                         </thead>
@@ -465,12 +462,11 @@ function parseAutoSubtaskStates($completed_subtasks)
                                     <td><span
                                             class="text-primary fw-bold"><?= htmlspecialchars($task['assigned_to_name'] ?: 'N/A') ?></span>
                                     </td>
-                                    <?php if ($role === 'admin'): ?>
+                                    <?php if ($role === 'admin' || $role === 'tm' || $role === 'manager'): ?>
                                         <td class="text-end pe-3">
                                             <a href="tasks-edit.php?id=<?= $taskId ?>" class="btn btn-sm text-success"><i
                                                     class="bi bi-pencil-square"></i></a>
-                                            <a href="tasks-delete.php?id=<?= $taskId ?>" class="btn btn-sm text-danger"
-                                                onclick="return confirm('Delete Regular Task?')"><i class="bi bi-trash"></i></a>
+                                            <a href="javascript:void(0)" onclick="confirmTaskDelete(<?= $taskId ?>, 'regular')" class="btn btn-sm text-danger"><i class="bi bi-trash"></i></a>
                                         </td>
                                     <?php endif; ?>
                                 </tr>
@@ -494,7 +490,7 @@ function parseAutoSubtaskStates($completed_subtasks)
                                 <th style="width: 45%;">Task Details</th>
                                 <th>Status</th>
                                 <th>Assignee</th>
-                                <?php if ($role === 'admin'): ?>
+                                <?php if ($role === 'admin' || $role === 'tm' || $role === 'manager'): ?>
                                     <th class="text-end pe-3">Actions</th><?php endif; ?>
                             </tr>
                         </thead>
@@ -542,13 +538,11 @@ function parseAutoSubtaskStates($completed_subtasks)
                                     <td><span
                                             class="text-primary fw-bold"><?= htmlspecialchars($task['assigned_to_name'] ?: 'N/A') ?></span>
                                     </td>
-                                    <?php if ($role === 'admin'): ?>
+                                    <?php if ($role === 'admin' || $role === 'tm' || $role === 'manager'): ?>
                                         <td class="text-end pe-3">
                                             <a href="task_edit.php?id=<?= $task['id'] ?>" class="btn btn-sm text-success"><i
                                                     class="bi bi-pencil-square"></i></a>
-                                            <a href="task_delete.php?id=<?= $task['id'] ?>" class="btn btn-sm text-danger"
-                                                onclick="return confirm('Delete Automation Task Master?')"><i
-                                                    class="bi bi-trash"></i></a>
+                                            <a href="javascript:void(0)" onclick="confirmTaskDelete(<?= $task['id'] ?>, 'automation')" class="btn btn-sm text-danger"><i class="bi bi-trash"></i></a>
                                         </td>
                                     <?php endif; ?>
                                 </tr>
@@ -587,8 +581,16 @@ function parseAutoSubtaskStates($completed_subtasks)
                 var taskDate = badge.data('date');
 
                 if (type === 'automation') {
-                    if (currentStatus !== 'Done' && confirm("Mark as Done?")) {
-                        window.location.href = 'task-daily.php?complete_tid=' + taskId + '&date=' + taskDate + '&from=tasks';
+                    if (currentStatus !== 'Done') {
+                        confirmAction(null, {
+                            type: 'link',
+                            target: 'task-daily.php?complete_tid=' + taskId + '&date=' + taskDate + '&from=tasks',
+                            title: 'Mark as Done?',
+                            text: 'This will record the automation task as completed for today.',
+                            icon: 'question',
+                            confirmColor: '#10b981',
+                            confirmText: 'Yes, Done'
+                        });
                     }
                     return;
                 }
@@ -599,10 +601,32 @@ function parseAutoSubtaskStates($completed_subtasks)
                     task_id: taskId,
                     status: nextStatus
                 }, function (res) {
-                    if (res.trim() === "success") location.reload();
+                    if (res.trim() === "success") {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Status Updated',
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 1500
+                        }).then(() => location.reload());
+                    }
                 });
             });
         });
+
+        function confirmTaskDelete(id, type) {
+            const title = type === 'automation' ? 'Delete Automation Master?' : 'Delete Regular Task?';
+            const text = type === 'automation' ? 'This will stop daily recreation of this task.' : 'This action cannot be undone.';
+            const url = type === 'automation' ? 'task_delete.php?id=' + id : 'tasks-delete.php?id=' + id;
+
+            confirmAction(null, {
+                type: 'link',
+                target: url,
+                title: title,
+                text: text
+            });
+        }
     </script>
 </body>
 

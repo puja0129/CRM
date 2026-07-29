@@ -16,60 +16,13 @@ $packages = $stmt->fetchAll();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Packages Management | CRM</title>
- <link rel="shortcut icon" type="image/x-icon" href="img/vtllogo.png" />
+    <link rel="shortcut icon" type="image/x-icon" href="<?php echo $path_prefix; ?>img/vtllogo.png" />
     <link rel="stylesheet" type="text/css" href="assets/css/bootstrap.min.css" />
     <link rel="stylesheet" type="text/css" href="assets/css/theme.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
-       :root { 
-            --sidebar-width: 260px;
-            --footer-height: 60px;
-            --crm-bg: #f8f9fa; 
-        }
-
-        body {
-            background-color: var(--crm-bg);
-            margin: 0;
-        }
-
-        .nxl-container { 
-            margin-left: var(--sidebar-width);
-            transition: all 0.3s ease-in-out;
-            min-height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            /* Footer ni jagya mate padding */
-            padding-bottom: var(--footer-height) !important;
-        }
-
-        .nxl-content { 
-            flex: 1 0 auto; 
-        }
-
-        footer {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            width: calc(100% - var(--sidebar-width));
-            height: var(--footer-height);
-            background: #fff;
-            border-top: 1px solid #e2e8f0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            transition: all 0.3s ease-in-out;
-        }
-
-
-
-
-        @media (max-width: 991px) {
-            .nxl-container { margin-left: 0 !important; }
-            footer { width: 100% !important; }
-        }
-        /* FIXED FOOTER LOGIC END */
         /* Vertical & Horizontal Scrollable Box */
         .data-scroll-box {
             max-height: 130px;
@@ -210,9 +163,10 @@ $packages = $stmt->fetchAll();
                                                 <input type="hidden" name="pid" value="<?= $pkg['pid']; ?>">
                                                 <button type="submit" class="btn btn-sm btn-light border" title="Edit"><i class="bi bi-pencil-square text-success"></i></button>
                                             </form>
-                                            <form action="package-delete.php" method="post" class="m-0" onsubmit="return confirm('Confirm Delete?');">
+                                            <form id="delete-form-<?= $pkg['pid']; ?>" action="package-delete.php" method="post" class="m-0">
+                                                <?= csrfInput(); ?>
                                                 <input type="hidden" name="pid" value="<?= $pkg['pid']; ?>">
-                                                <button type="submit" class="btn btn-sm btn-light border" title="Delete"><i class="bi bi-trash3 text-danger"></i></button>
+                                                <button type="submit" class="btn btn-sm btn-light border" title="Delete Package" onclick="return confirm('Are you sure you want to delete this package?');"><i class="bi bi-trash3 text-danger"></i></button>
                                             </form>
                                         </div>
                                     </td>
@@ -229,12 +183,51 @@ $packages = $stmt->fetchAll();
     </main>
     <script src="assets/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Sidebar Toggle Script -->
     <script>
+
+
     document.querySelectorAll(".toggle-menu").forEach(btn=>{
         btn.addEventListener("click",()=>{
             btn.parentElement.classList.toggle("active");
         });
+    });
+
+    $(document).ready(function() {
+        <?php
+        $flash = getFlash();
+        if ($flash):
+        ?>
+        Swal.fire({
+            icon: '<?= $flash['type'] === 'success' ? 'success' : 'error' ?>',
+            title: '<?= htmlspecialchars($flash['msg']) ?>',
+            text: '<?= htmlspecialchars($flash['detail'] ?? '') ?>',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+        <?php elseif (isset($_GET['success'])): ?>
+        Swal.fire({
+            icon: 'success',
+            title: '<?= htmlspecialchars($_GET['success']) ?>',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+        <?php elseif (isset($_GET['error'])): ?>
+        Swal.fire({
+            icon: 'error',
+            title: '<?= htmlspecialchars($_GET['error']) ?>',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+        <?php endif; ?>
     });
     </script>
 </body>

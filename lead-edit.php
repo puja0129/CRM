@@ -4,12 +4,12 @@ require 'functions.php';
 requireLogin();
 
 $role = getUserRole();
-if (!in_array($role, ['admin', 'sales'])) { die("Access denied."); }
+if (!in_array($role, ['admin', 'sales', 'manager'])) { die("Access denied."); }
 
 $current_user_id = $_SESSION['id'];
 
 // Fetch users for assignment dropdown
-if ($role === 'admin') {
+if ($role === 'admin' || $role === 'manager') {
     $usersStmt = $pdo->query("SELECT id, username FROM users ORDER BY username ASC");
 } else {
     $usersStmt = $pdo->prepare("SELECT id, username FROM users WHERE id = ?");
@@ -254,10 +254,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_lead'])) {
                                 <div class="col-md-6 mb-4">
                                     <label class="form-label fw-semibold">📌 Status</label>
                                     <select name="status" class="form-control">
-                                        <option value="pending" <?= ($lead['status'] == 'pending') ? 'selected' : '' ?>>Pending</option>
-                                        <option value="running" <?= ($lead['status'] == 'running') ? 'selected' : '' ?>>Running</option>
-                                        <option value="confirm" <?= ($lead['status'] == 'confirm') ? 'selected' : '' ?>>Confirm</option>
-                                        <option value="dead" <?= ($lead['status'] == 'dead') ? 'selected' : '' ?>>Dead</option>
+                                        <option value="pending" <?= (strtolower($lead['status']) == 'pending') ? 'selected' : '' ?>>Pending</option>
+                                        <option value="running" <?= (strtolower($lead['status']) == 'running') ? 'selected' : '' ?>>Running</option>
+                                        <option value="confirm" <?= (strtolower($lead['status']) == 'confirm') ? 'selected' : '' ?>>Confirm</option>
+                                        <option value="Call Received" <?= (in_array(strtolower($lead['status']), ['call received', 'call_received', 'received call'])) ? 'selected' : '' ?>>Call Received</option>
+                                        <option value="Call Not Received" <?= (in_array(strtolower($lead['status']), ['call not received', 'call_not_received', 'not received call'])) ? 'selected' : '' ?>>Call Not Received</option>
+                                        <option value="dead" <?= (strtolower($lead['status']) == 'dead') ? 'selected' : '' ?>>Dead</option>
                                     </select>
                                 </div>
 

@@ -1,0 +1,917 @@
+/* ============================================================
+   GLOBAL RESET & RESPONSIVE FOUNDATION
+   ============================================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    overflow-x: hidden;
+    background-color: #f8f9fa;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+/* ============================================================
+   MAIN LAYOUT CONTAINER
+   ============================================================ */
+.nxl-container {
+    margin-left: 260px;
+    top: 0 !important;
+    padding-top: 85px !important;
+    min-height: 100vh;
+    transition: margin-left 0.3s ease;
+    width: auto;
+}
+
+body.sidebar-hidden .nxl-container {
+    margin-left: 0;
+}
+
+/* ============================================================
+   NEW MODERN NAVBAR
+   ============================================================ */
+.crm-top-navbar {
+    position: fixed;
+    top: 0;
+    left: 260px; /* Sidebar width */
+    right: 0;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #f1f5f9;
+    z-index: 1040;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: left 0.3s ease;
+}
+
+body.sidebar-hidden .crm-top-navbar {
+    left: 0;
+}
+
+/* Navbar Left */
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.hamburger-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: #475569;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.hamburger-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #1e293b;
+    text-decoration: none;
+}
+
+.brand-wrap img {
+    height: 32px;
+    border-radius: 8px;
+}
+
+/* Navbar Center (Search) */
+.navbar-center {
+    flex: 1;
+    max-width: 400px;
+    margin: 0 24px;
+}
+
+.search-bar-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.search-bar-wrap i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.search-bar-input {
+    width: 100%;
+    height: 40px;
+    background: #f1f5f9;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    padding: 0 16px 0 40px;
+    font-size: 0.9rem;
+    color: #334155;
+    transition: all 0.2s;
+    outline: none;
+}
+
+.search-bar-input:focus {
+    background: #fff;
+    border-color: #cbd5e1;
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+/* Navbar Right */
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-icon-btn {
+    background: #f1f5f9;
+    border: 1px solid transparent;
+    font-size: 1.25rem;
+    color: #475569;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    position: relative;
+}
+
+.nav-icon-btn:hover, .nav-icon-btn.active {
+    background: #eef2ff;
+    color: #4361ee;
+    border-color: #c7d2fe;
+}
+
+.nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #fff;
+    background: #ef4444;
+    padding: 2px 5px;
+    border-radius: 10px;
+    min-width: 16px;
+    text-align: center;
+    line-height: 1;
+}
+
+.nav-badge.primary { background: #4361ee; }
+.nav-badge.success { background: #10b981; }
+
+.user-profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    padding: 4px 10px 4px 4px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.user-profile-btn:hover, .user-profile-btn.active {
+    background: #f1f5f9;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #4361ee;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.user-info {
+    text-align: left;
+    display: none; /* Hidden on mobile */
+}
+
+@media (min-width: 768px) {
+    .user-info { display: block; }
+}
+
+.user-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.2;
+}
+
+.user-role {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+/* ============================================================
+   CLICK-ONLY DROPDOWNS
+   ============================================================ */
+.crm-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border: 1px solid #f1f5f9;
+    min-width: 320px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    z-index: 1050;
+    overflow: hidden;
+}
+
+.crm-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.crm-dropdown-header {
+    padding: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+}
+
+.crm-dropdown-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.crm-dropdown-body {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.crm-dropdown-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid #f8fafc;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s;
+}
+
+.crm-dropdown-item:hover {
+    background: #f1f5f9;
+}
+
+.item-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.item-icon.danger { background: #fee2e2; color: #ef4444; }
+.item-icon.primary { background: #dbeafe; color: #3b82f6; }
+.item-icon.success { background: #d1fae5; color: #10b981; }
+
+.item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item-desc {
+    font-size: 0.75rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.crm-dropdown-footer {
+    padding: 12px;
+    text-align: center;
+    border-top: 1px solid #f1f5f9;
+    background: #fff;
+}
+
+.crm-dropdown-footer a {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4361ee;
+    text-decoration: none;
+}
+
+.crm-dropdown-footer a:hover {
+    text-decoration: underline;
+}
+
+/* User Profile Specific Dropdown */
+.profile-dropdown {
+    min-width: 260px;
+}
+
+.profile-dropdown-header {
+    padding: 20px;
+    text-align: center;
+    background: #fff;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.profile-dropdown-header img,
+.profile-dropdown-header .user-avatar {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    font-size: 1.5rem;
+}
+
+.profile-dropdown-header h6 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+}
+
+.profile-dropdown-header p {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.profile-action-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.profile-action-item i {
+    font-size: 1.1rem;
+    color: #64748b;
+}
+
+.profile-action-item:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.profile-action-item.text-danger {
+    color: #ef4444;
+}
+
+.profile-action-item.text-danger i {
+    color: #ef4444;
+}
+
+/* ============================================================
+   MOBILE RESPONSIVE BREAKPOINTS
+   ============================================================ */
+@media (max-width: 991px) {
+    .crm-top-navbar {
+        left: 0;
+        padding: 0 16px;
+    }
+    
+    .nxl-container {
+        margin-left: 0;
+    }
+    
+    .navbar-center {
+        display: none; /* Hide search on small screens, can add an icon instead */
+    }
+    
+    .crm-dropdown {
+        position: fixed;
+        top: 75px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+        min-width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-icon-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.15rem;
+    }
+    .navbar-right {
+        gap: 6px;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE TABLES & FORMS
+   ============================================================ */
+/* Tables */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.table {
+    width: 100%;
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+.table th {
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    z-index: 10;
+}
+
+/* Forms */
+@media (max-width: 767px) {
+    .form-group, .row > [class*="col-"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        margin-bottom: 15px;
+    }
+    
+    .form-control, .form-select {
+        width: 100%;
+        font-size: 16px; /* Prevents iOS zooming */
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+/* ============================================================
+   PREMIUM DYNAMIC RESPONSIVE REFINEMENTS
+   ============================================================ */
+
+/* Global Anti-Horizontal-Scroll Override */
+html, body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+}
+
+/* Smooth Sidebar Transition Overlay */
+#sidebar-overlay {
+    display: block !important;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+#sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Card Header Filter Forms & Search Wrapping */
+.card-header.d-flex,
+.search-card .card-body form.row {
+    flex-wrap: wrap !important;
+}
+
+/* Force Table Responsive Scrolling & Shadow Adjustments */
+.table-responsive {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    display: block !important;
+}
+
+/* ==========================================
+   MEDIA QUERY: 991px (Tablets & Mobile)
+   ========================================== */
+@media (max-width: 991px) {
+    .nxl-container {
+        margin-left: 0 !important;
+        top: 0 !important;
+        padding-top: 95px !important;
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+        width: 100% !important;
+    }
+    
+    .crm-top-navbar {
+        left: 0 !important;
+        width: 100% !important;
+        padding: 0 16px !important;
+    }
+
+    .navbar-center {
+        display: none !important;
+    }
+    
+    /* Center align user profiles on mobile header */
+    .user-profile-btn {
+        padding: 4px !important;
+    }
+    
+    .user-info {
+        display: none !important;
+    }
+}
+
+/* ==========================================
+   MEDIA QUERY: 768px (Standard Mobile)
+   ========================================== */
+@media (max-width: 768px) {
+    /* Auto stack forms & inputs */
+    .form-group, .row > [class*="col-"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        margin-bottom: 15px;
+    }
+    
+    .form-control, .form-select {
+        width: 100% !important;
+        font-size: 16px !important;
+    }
+    
+    .btn {
+        width: 100% !important;
+    }
+
+    /* Wrap and clean lead filters */
+    .search-card .card-body form.row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+    
+    .search-card .card-body form.row > div {
+        width: 100% !important;
+    }
+
+    .search-card .card-body form.row .d-flex {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    
+    .search-card .card-body form.row .btn,
+    .search-card .card-body form.row a {
+        flex: 1 1 auto !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* Statistics Card Grid Adjustments */
+    .card-stat {
+        padding: 1rem !important;
+        border-radius: 16px !important;
+    }
+    
+    .stat-value {
+        font-size: 1.25rem !important;
+    }
+    
+    .icon-round {
+        min-width: 42px !important;
+        height: 42px !important;
+        margin-right: 10px !important;
+        font-size: 1.1rem !important;
+        border-radius: 12px !important;
+    }
+}
+
+/* ==========================================
+   MEDIA QUERY: 480px (Small Mobile Phones)
+   ========================================== */
+@media (max-width: 480px) {
+    /* Card layouts stack */
+    .col-6 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+
+    .card-stat {
+        margin-bottom: 5px !important;
+    }
+
+    .nxl-content {
+        padding-left: 5px !important;
+        padding-right: 5px !important;
+    }
+    
+    /* Top navbar spacing */
+    .navbar-right {
+        gap: 4px !important;
+    }
+    
+    .nav-icon-btn {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 1rem !important;
+        border-radius: 8px !important;
+    }
+    
+    .user-avatar {
+        width: 32px !important;
+        height: 32px !important;
+    }
+}
+
+/* ============================================================
+   GLOBAL CURSOR & SELECTION PREVENTIONS
+   ============================================================ */
+/* Disable default browser text selection globally on all UI layout elements */
+body, 
+.nxl-navigation, 
+.crm-top-navbar, 
+.card, 
+.btn, 
+.badge, 
+.table, 
+a, 
+i, 
+span, 
+button, 
+.info-item, 
+.glass-panel {
+    -webkit-user-select: none; /* Safari */
+    -moz-user-select: none;    /* Firefox */
+    -ms-user-select: none;     /* IE10+/Edge */
+    user-select: none;         /* Standard */
+}
+
+/* Allow text selection ONLY in form inputs, textareas, or content areas that specifically require selection */
+input, 
+textarea, 
+[contenteditable="true"],
+.allow-select,
+.card-body p,
+.info-content .val {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+}
+
+/* Ensure that interactive items ALWAYS show pointer cursor or default cursor, NEVER the I-beam (text) cursor! */
+a, 
+button, 
+.btn, 
+.nxl-link, 
+.crm-dropdown-item, 
+.nav-icon-btn, 
+.user-profile-btn, 
+.action-btn, 
+[onclick], 
+[role="button"],
+.table .btn,
+.table a,
+.table-responsive a,
+.table-responsive button {
+    cursor: pointer !important;
+}
+
+/* Ensure that labels, icons, table cells, and static UI containers use the default cursor, NOT the text selection I-beam cursor! */
+.table td, 
+.table th, 
+.card-header, 
+.card-footer, 
+.badge, 
+i, 
+.bi, 
+.info-item, 
+.m-header, 
+.navbar-wrapper, 
+.logo-lg, 
+.page-header-title {
+    cursor: default !important;
+}
+
+/* ============================================================
+   CRM MOBILE RESPONSIVE OPTIMIZATIONS (Antigravity Updates)
+   ============================================================ */
+
+/* 1. Global Layout & Horizontal Scroll Fixes */
+html, body {
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+}
+
+/* 2. Select2 Mobile Responsiveness */
+.select2-container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+.select2-container .select2-selection--single,
+.select2-container--default .select2-selection--single {
+    height: auto !important;
+    min-height: 38px !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 6px !important;
+    padding: 6px 12px !important;
+    display: flex;
+    align-items: center;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: normal !important;
+    padding-left: 0 !important;
+    color: #212529 !important;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 36px !important;
+    right: 8px !important;
+}
+
+/* 3. Detail Tables Auto-Scroll */
+.detail-table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+/* 4. Form Filtering & Column Wrapping on Tablets & Mobile */
+@media (max-width: 1200px) {
+    .filter-card form.row > div,
+    .search-card form.row > div,
+    #filterForm > div {
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+        width: 50% !important;
+    }
+    .filter-card form.row > .col-auto,
+    .search-card form.row > .col-auto,
+    #filterForm > .col-12 {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin-top: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-card form.row > div,
+    .search-card form.row > div,
+    #filterForm > div {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+}
+
+/* 5. Header Filter & Button Stacking */
+@media (max-width: 576px) {
+    .card-header form.d-flex,
+    .main-content .d-flex {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        gap: 10px !important;
+    }
+    .card-header form.d-flex > div,
+    .card-header form.d-flex > select,
+    .card-header form.d-flex > input {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .table th, .table td {
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+    }
+}
+
+/* 6. Dashboard Stat Card Scaling (< 480px) */
+@media (max-width: 480px) {
+    .card-stat {
+        padding: 10px !important;
+        border-radius: 12px !important;
+    }
+    .icon-round {
+        min-width: 36px !important;
+        height: 36px !important;
+        margin-right: 8px !important;
+        font-size: 1rem !important;
+        border-radius: 8px !important;
+    }
+    .stat-value {
+        font-size: 1.15rem !important;
+    }
+    .stat-label {
+        font-size: 8px !important;
+    }
+}
+
+/* 7. Login & Registration Screens Scaling */
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 1.5rem !important;
+        margin: 10px !important;
+    }
+    .bg-shape {
+        display: none !important; /* Hide shapes to prevent horizontal/vertical layout blowouts */
+    }
+}
+
+/* 8. Circular Avatars and Circular Logos Scaling */
+.avatar-circle,
+.user-avatar {
+    border-radius: 50% !important;
+    overflow: hidden;
+}
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* 9. Modal Padding Compression & Max Width on Mobile */
+@media (max-width: 480px) {
+    .modal-body {
+        padding: 15px !important;
+    }
+    .modal-header, .modal-footer {
+        padding: 12px 15px !important;
+    }
+    .modal-dialog {
+        margin: 10px !important;
+        max-width: calc(100% - 20px) !important;
+    }
+}
+
+/* 10. Touch-Friendly & Scrollable Notification Dropdown */
+.crm-dropdown-body {
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+/* 11. Force Button Group Stack on Small Screen */
+@media (max-width: 576px) {
+    .btn-group, .btn-group-vertical {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+    .btn-group > .btn, .btn-group-vertical > .btn {
+        width: 100% !important;
+        border-radius: 6px !important;
+        margin-bottom: 5px !important;
+    }
+}
+

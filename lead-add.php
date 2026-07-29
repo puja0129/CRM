@@ -1,14 +1,16 @@
 <?php
 require 'config.php';
 require 'functions.php';
+require 'lead_duplicate_helper.php';
 requireLogin();
 
 $role = getUserRole();
 $msg = "";
+$errMsg = "";
 $current_user_id = $_SESSION['id'];
 
 // Fetch users for assignment dropdown
-if ($role === 'admin') {
+if ($role === 'admin' || $role === 'manager') {
     $usersStmt = $pdo->query("SELECT id, username FROM users ORDER BY username ASC");
 } else {
     $usersStmt = $pdo->prepare("SELECT id, username FROM users WHERE id = ?");
@@ -18,6 +20,10 @@ $usersList = $usersStmt->fetchAll(PDO::FETCH_ASSOC);
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+        die("Security validation failed.");
+    }
+
     $company_name     = sanitize($_POST['company_name']);
     $person_name      = sanitize($_POST['person_name']);
     $mobile           = sanitize($_POST['mobile']);
@@ -31,28 +37,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $remarks          = sanitize($_POST['remarks']); 
     $assigned_to      = isset($_POST['assigned_to']) && !empty($_POST['assigned_to']) ? (int)$_POST['assigned_to'] : $_SESSION['id'];
 
+    // Duplicate Check
+    $dupResult = checkLeadDuplicate($pdo, $company_name, $mobile, $person_name);
+    if ($dupResult['is_duplicate']) {
+        $errMsg = "Duplicate lead found. This lead already exists (Matched on " . htmlspecialchars($dupResult['matched_field']) . ").";
+    } else {
+        $stmt = $pdo->prepare("INSERT INTO leads 
+            (company_name, person_name, mobile, email, website, followup, meeting_datetime, meeting_address, status, note, remarks, assigned_to, created_by) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
-    $stmt = $pdo->prepare("INSERT INTO leads 
-        (company_name, person_name, mobile, email, website, followup, meeting_datetime, meeting_address, status, note, remarks, assigned_to, created_by) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([
+            $company_name,
+            $person_name,
+            $mobile,
+            $email,
+            $website,
+            $followup,
+            $meeting_datetime,
+            $meeting_address,
+            $status,
+            $note,
+            $remarks,
+            $assigned_to,
+            $_SESSION['id']
+        ]);
 
-    $stmt->execute([
-        $company_name,
-        $person_name,
-        $mobile,
-        $email,
-        $website,
-        $followup,
-        $meeting_datetime,
-        $meeting_address,
-        $status,
-        $note,
-        $remarks,
-        $assigned_to,
-        $_SESSION['id']
-    ]);
-
-    $msg = "✅ Lead added successfully!";
+        $msg = "✅ Lead added successfully!";
+    }
 }
 
 if (isset($_GET['success'])) {
@@ -115,6 +126,12 @@ if (isset($_GET['success'])) {
                     <div class="col-xl-12">
                         <div class="card stretch stretch-full">
                             <div class="card-body">
+                                <?php if ($errMsg): ?>
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <i class="feather-alert-triangle me-1"></i> <?= htmlspecialchars($errMsg) ?>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                <?php endif; ?>
                                 <?php if ($msg): ?>
                                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                                         <?= htmlspecialchars($msg) ?>
@@ -123,6 +140,7 @@ if (isset($_GET['success'])) {
                                 <?php endif; ?>
 
                                 <form method="POST" id="leadForm">
+                                    <input type="hidden" name="csrf_token" value="<?= generateCsrfToken(); ?>">
                                     <div class="mb-5">
                                         <h5 class="fw-bold mb-0">
                                             <span class="d-block mb-2">Lead Information :</span>
@@ -202,6 +220,8 @@ if (isset($_GET['success'])) {
                                                 <option value="pending">Pending</option>
                                                 <option value="running">Running</option>
                                                 <option value="confirm">Confirm</option>
+                                                <option value="Call Received">Call Received</option>
+                                                <option value="Call Not Received">Call Not Received</option>
                                                 <option value="dead">Dead</option>
                                             </select>
                                         </div>
@@ -236,6 +256,7 @@ if (isset($_GET['success'])) {
 
                                     <div class="mt-4 d-flex justify-content-end gap-2">
                                         <a href="leads.php" class="btn btn-light-brand">Cancel</a>
+                                        <button type="button" id="btnCheckDuplicate" class="btn btn-warning text-white fw-bold"><i class="feather-search me-1"></i> Check Duplicate</button>
                                         <button type="submit" class="btn btn-primary"> <i class="feather-save me-2"></i>Save Lead</button>
                                     </div>
                                 </form>
@@ -250,9 +271,101 @@ if (isset($_GET['success'])) {
     </main>
 
     <script src="assets/vendors/js/vendors.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('leadForm');
+        const btnCheckDuplicate = document.getElementById('btnCheckDuplicate');
+
+        if (btnCheckDuplicate) {
+            btnCheckDuplicate.addEventListener('click', function () {
+                const companyName = form.querySelector('[name="company_name"]').value.trim();
+                const personName = form.querySelector('[name="person_name"]').value.trim();
+                const mobile = form.querySelector('[name="mobile"]').value.trim();
+
+                if (!companyName && !personName && !mobile) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Input Required',
+                        text: 'Please enter Company Name, Person Name, or Mobile Number to check for duplicates.',
+                        confirmButtonColor: '#4361ee'
+                    });
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Checking Duplicates...',
+                    text: 'Searching database for matching lead records...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                const formData = new FormData();
+                formData.append('action', 'check_duplicate');
+                formData.append('company_name', companyName);
+                formData.append('person_name', personName);
+                formData.append('mobile', mobile);
+
+                fetch('lead-duplicate-ajax.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(res => {
+                    // Clear existing highlights
+                    document.querySelectorAll('.error-msg').forEach(el => el.remove());
+                    document.querySelectorAll('.form-control').forEach(el => el.classList.remove('is-invalid-input'));
+
+                    if (res.is_duplicate) {
+                        // Highlight matching field
+                        let targetInput = null;
+                        if (res.matched_field === 'Company Name') {
+                            targetInput = form.querySelector('[name="company_name"]');
+                        } else if (res.matched_field === 'Person Name') {
+                            targetInput = form.querySelector('[name="person_name"]');
+                        } else if (res.matched_field === 'Mobile Number') {
+                            targetInput = form.querySelector('[name="mobile"]');
+                        }
+
+                        if (targetInput) {
+                            targetInput.classList.add('is-invalid-input');
+                            const err = document.createElement('span');
+                            err.className = 'error-msg';
+                            err.innerHTML = `<i class="feather-alert-circle me-1"></i> Duplicate found: Already exists in database (${res.matched_value || ''})`;
+                            if (targetInput.closest('.input-group')) {
+                                targetInput.closest('.input-group').after(err);
+                            } else {
+                                targetInput.after(err);
+                            }
+                            targetInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Duplicate Lead Found',
+                            html: '<p class="mb-2">Duplicate lead found. This lead already exists.</p><p class="badge bg-danger text-white fs-12 px-3 py-2">Matched Field: ' + res.matched_field + '</p>',
+                            confirmButtonColor: '#ea5455'
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Unique Lead',
+                            text: 'No duplicate found. This lead is unique and can be added.',
+                            confirmButtonColor: '#28c76f'
+                        });
+                    }
+                })
+                .catch(err => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Failed to check duplicate: ' + err.message
+                    });
+                });
+            });
+        }
 
         form.addEventListener('submit', function (e) {
             let isValid = true;

@@ -3,6 +3,11 @@ require 'config.php';
 require 'functions.php';
 requireLogin();
 
+$role = getUserRole();
+if (!in_array($role, ['admin', 'tm', 'manager'])) {
+    die("Access denied.");
+}
+
 if (!isset($_GET['id'])) {
     header("Location: tasks.php");
     exit;
@@ -22,5 +27,6 @@ $stmt->execute([$task_id]);
 $stmt = $pdo->prepare("DELETE FROM tasks WHERE id = ?");
 $stmt->execute([$task_id]);
 
-header("Location: tasks.php?msg=deleted");
+setFlash('success', 'Task Deleted', 'Regular task has been removed.');
+header("Location: tasks.php");
 exit;

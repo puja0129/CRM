@@ -4,7 +4,7 @@ require 'functions.php';
 requireLogin();
 
 $role = getUserRole();
-if (!in_array($role, ['admin', 'sales'])) {
+if (!in_array($role, ['admin', 'sales', 'manager'])) {
     die("Access denied");
 }
 
@@ -236,14 +236,7 @@ if (!$q) {
                     </div>
                 </div>
             </div>
-        </div>
-
-        <footer class="footer">
-            <p class="fs-11 text-muted fw-medium text-uppercase mb-0 copyright">
-                <span>Copyright © <script>document.write(new Date().getFullYear());</script> VibeTechLabs</span>
-            </p>
-        </footer>
-    </main>
+        <?php include 'footer.php'; ?>
 
     <script src="assets/vendors/js/vendors.min.js"></script>
     <script src="assets/js/common-init.min.js"></script>

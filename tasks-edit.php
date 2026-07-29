@@ -22,6 +22,22 @@ if (!$task) {
     exit;
 }
 
+// Oversight: Managers can edit tasks of any user
+if ($role === 'tm') {
+    $stmtUser = $pdo->prepare("SELECT role FROM users WHERE id = ?");
+    $stmtUser->execute([$task['assigned_to']]);
+    $assigned_user_role = $stmtUser->fetchColumn();
+    
+    if ($assigned_user_role !== 'tech' && $task['assigned_to'] != $userId && $task['created_by'] != $userId) {
+        setFlash('error', 'Access Denied', 'Managers can only manage technical tasks.');
+        header("Location: tasks.php");
+        exit;
+    }
+} elseif ($role !== 'admin' && $role !== 'manager' && $task['assigned_to'] != $userId && $task['created_by'] != $userId) {
+    header("Location: tasks.php");
+    exit;
+}
+
 // 2. Fetch subtasks
 $stmt2 = $pdo->prepare("SELECT * FROM subtasks WHERE task_id = ?");
 $stmt2->execute([$id]);
